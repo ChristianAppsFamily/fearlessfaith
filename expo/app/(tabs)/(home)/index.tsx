@@ -1,4 +1,4 @@
-import React, { useRef, useCallback, useEffect } from 'react';
+import React, { useRef, useCallback, useEffect, useState, useMemo } from 'react';
 import {
   StyleSheet,
   Text,
@@ -8,6 +8,8 @@ import {
   Share,
   Animated,
   Platform,
+  Dimensions,
+  FlatList,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -27,6 +29,9 @@ import { useApp } from '@/providers/AppProvider';
 import { getRecentVerses } from '@/mocks/verses';
 import { VerseWithCommentary } from '@/types/verse';
 
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const SWIPE_CARD_WIDTH = SCREEN_WIDTH - 40;
+
 export default function VersesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -41,8 +46,13 @@ export default function VersesScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const heartScale = useRef(new Animated.Value(1)).current;
+  const [currentSwipeIndex, setCurrentSwipeIndex] = useState<number>(0);
 
-  const recentVerses = getRecentVerses(selectedVerse.id);
+  const recentVerses = getRecentVerses(selectedVerse.id, 6);
+  const swipeVerses = useMemo(
+    () => [selectedVerse, ...recentVerses.slice(0, 4)],
+    [selectedVerse, recentVerses]
+  );
 
   useEffect(() => {
     Animated.parallel([
@@ -63,14 +73,15 @@ export default function VersesScreen() {
     if (Platform.OS !== 'web') {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
+    const verseToShare = swipeVerses[currentSwipeIndex] ?? selectedVerse;
     try {
       await Share.share({
-        message: `"${selectedVerse.text}"\n\n— ${selectedVerse.reference}\n\nShared via Fearless Faith`,
+        message: `"${verseToShare.text}"\n\n— ${verseToShare.reference}\n\nShared via Fearless Faith`,
       });
     } catch (error) {
       console.log('Share error:', error);
     }
-  }, [selectedVerse]);
+  }, [currentSwipeIndex, swipeVerses, selectedVerse]);
 
   const handleFavorite = useCallback(() => {
     if (Platform.OS !== 'web') {
@@ -88,8 +99,9 @@ export default function VersesScreen() {
         useNativeDriver: true,
       }),
     ]).start();
-    toggleFavorite(selectedVerse.id);
-  }, [selectedVerse.id, toggleFavorite, heartScale]);
+    const verseToFav = swipeVerses[currentSwipeIndex] ?? selectedVerse;
+    toggleFavorite(verseToFav.id);
+  }, [currentSwipeIndex, swipeVerses, selectedVerse, toggleFavorite, heartScale]);
 
   const handleVersePress = useCallback(
     (verse: VerseWithCommentary) => {
@@ -109,7 +121,50 @@ export default function VersesScreen() {
     router.push('/menu');
   }, [router]);
 
-  const favored = isFavorite(selectedVerse.id);
+  const currentVerse = swipeVerses[currentSwipeIndex] ?? selectedVerse;
+  const favored = isFavorite(currentVerse.id);
+
+  const onSwipeScroll = useCallback(
+    (e: { nativeEvent: { contentOffset: { x: number } } }) => {
+      const idx = Math.round(e.nativeEvent.contentOffset.x / SWIPE_CARD_WIDTH);
+      if (idx >= 0 && idx < swipeVerses.length) {
+        setCurrentSwipeIndex(idx);
+      }
+    },
+    [swipeVerses.length]
+  );
+
+  const renderSwipeCard = useCallback(
+    ({ item, index }: { item: VerseWithCommentary; index: number }) => (
+      <TouchableOpacity
+        activeOpacity={0.95}
+        onPress={() => handleVersePress(item)}
+        style={[styles.heroCard, { width: SWIPE_CARD_WIDTH }]}
+      >
+        <Image
+          source={{ uri: item.imageUrl }}
+          style={styles.heroImage}
+          contentFit="cover"
+        />
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.45)', 'rgba(0,0,0,0.88)']}
+          style={styles.heroGradient}
+        />
+        <View style={styles.heroContent}>
+          <View style={styles.dailyLabel}>
+            <Text style={styles.dailyLabelText}>
+              {index === 0 ? 'DAILY VERSE' : 'RECENT'}
+            </Text>
+          </View>
+          <Text style={styles.heroReference}>{item.reference}</Text>
+          <Text style={styles.heroText} numberOfLines={4}>
+            {item.text}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    ),
+    [handleVersePress]
+  );
 
   return (
     <View style={styles.container}>
@@ -151,28 +206,35 @@ export default function VersesScreen() {
 
         <Animated.View
           style={[
-            styles.heroCard,
+            styles.swipeContainer,
             {
               opacity: fadeAnim,
               transform: [{ translateY: slideAnim }],
             },
           ]}
         >
-          <Image
-            source={{ uri: selectedVerse.imageUrl }}
-            style={styles.heroImage}
-            contentFit="cover"
+          <FlatList
+            data={swipeVerses}
+            renderItem={renderSwipeCard}
+            keyExtractor={(item) => item.id}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={SWIPE_CARD_WIDTH}
+            decelerationRate="fast"
+            onMomentumScrollEnd={onSwipeScroll}
+            contentContainerStyle={styles.swipeList}
           />
-          <LinearGradient
-            colors={['transparent', 'rgba(0,0,0,0.45)', 'rgba(0,0,0,0.85)']}
-            style={styles.heroGradient}
-          />
-          <View style={styles.heroContent}>
-            <View style={styles.dailyLabel}>
-              <Text style={styles.dailyLabelText}>DAILY VERSE</Text>
-            </View>
-            <Text style={styles.heroReference}>{selectedVerse.reference}</Text>
-            <Text style={styles.heroText}>{selectedVerse.text}</Text>
+          <View style={styles.paginationDots}>
+            {swipeVerses.map((_, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.dot,
+                  i === currentSwipeIndex && styles.dotActive,
+                ]}
+              />
+            ))}
           </View>
         </Animated.View>
 
@@ -212,7 +274,7 @@ export default function VersesScreen() {
           </View>
           {recentVerses.map((verse, index) => (
             <TouchableOpacity
-              key={verse.id}
+              key={`${verse.id}-${index}`}
               style={[
                 styles.recentCard,
                 index === recentVerses.length - 1 && styles.recentCardLast,
@@ -238,14 +300,18 @@ export default function VersesScreen() {
                 <TouchableOpacity
                   onPress={() => {
                     if (Platform.OS !== 'web') {
-                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      void Haptics.impactAsync(
+                        Haptics.ImpactFeedbackStyle.Light
+                      );
                     }
                     toggleFavorite(verse.id);
                   }}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 >
                   <Heart
-                    color={isFavorite(verse.id) ? Colors.primary : Colors.textMuted}
+                    color={
+                      isFavorite(verse.id) ? Colors.primary : Colors.textMuted
+                    }
                     size={18}
                     fill={isFavorite(verse.id) ? Colors.primary : 'none'}
                   />
@@ -289,7 +355,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: 'rgba(193, 18, 31, 0.08)',
+    backgroundColor: Colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -326,7 +392,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+    backgroundColor: Colors.streakBg,
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
@@ -336,11 +402,17 @@ const styles = StyleSheet.create({
     fontWeight: '600' as const,
     color: Colors.streak,
   },
+  swipeContainer: {
+    marginBottom: 16,
+    marginHorizontal: -20,
+  },
+  swipeList: {
+    paddingHorizontal: 20,
+  },
   heroCard: {
     borderRadius: 20,
     overflow: 'hidden',
     height: 340,
-    marginBottom: 16,
     shadowColor: Colors.shadow,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.15,
@@ -363,7 +435,7 @@ const styles = StyleSheet.create({
   },
   dailyLabel: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(193, 18, 31, 0.85)',
+    backgroundColor: Colors.primaryMedium,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 6,
@@ -387,6 +459,24 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 23,
     fontStyle: 'italic',
+  },
+  paginationDots: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 14,
+    gap: 6,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.border,
+  },
+  dotActive: {
+    width: 20,
+    backgroundColor: Colors.primary,
+    borderRadius: 3,
   },
   actionRow: {
     flexDirection: 'row',

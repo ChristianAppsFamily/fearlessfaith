@@ -58,7 +58,8 @@ export default function FavoritesScreen() {
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Favorites</Text>
           <Text style={styles.headerCount}>
-            {favoriteVerses.length} verse{favoriteVerses.length !== 1 ? 's' : ''} saved
+            {favoriteVerses.length} verse
+            {favoriteVerses.length !== 1 ? 's' : ''} saved
           </Text>
         </View>
 
@@ -214,7 +215,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(193, 18, 31, 0.06)',
+    backgroundColor: Colors.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,

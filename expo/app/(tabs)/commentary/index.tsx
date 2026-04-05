@@ -142,7 +142,7 @@ export default function CommentaryScreen() {
 
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeader}>
-              <View style={styles.sectionIcon}>
+              <View style={[styles.sectionIcon, { backgroundColor: Colors.primaryLight }]}>
                 <BookOpen color={Colors.primary} size={18} />
               </View>
               <Text style={styles.sectionTitle}>Explanation</Text>
@@ -154,7 +154,7 @@ export default function CommentaryScreen() {
 
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeader}>
-              <View style={styles.sectionIcon}>
+              <View style={[styles.sectionIcon, { backgroundColor: Colors.streakBg }]}>
                 <Lightbulb color={Colors.streak} size={18} />
               </View>
               <Text style={styles.sectionTitle}>Life Application</Text>
@@ -166,7 +166,7 @@ export default function CommentaryScreen() {
 
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeader}>
-              <View style={styles.sectionIcon}>
+              <View style={[styles.sectionIcon, { backgroundColor: 'rgba(99, 102, 241, 0.1)' }]}>
                 <HelpCircle color="#6366F1" size={18} />
               </View>
               <Text style={styles.sectionTitle}>Reflection Prompt</Text>
@@ -178,7 +178,7 @@ export default function CommentaryScreen() {
 
           <View style={styles.reflectionCard}>
             <View style={styles.sectionHeader}>
-              <View style={styles.sectionIcon}>
+              <View style={[styles.sectionIcon, { backgroundColor: Colors.primaryLight }]}>
                 <PenLine color={Colors.primary} size={18} />
               </View>
               <Text style={styles.sectionTitle}>Write Your Reflection</Text>

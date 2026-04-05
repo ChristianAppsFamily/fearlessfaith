@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { BookOpen, MessageSquareText, Heart } from 'lucide-react-native';
 import React from 'react';
+
 import Colors from '@/constants/colors';
 
 export default function TabLayout() {
@@ -8,17 +9,17 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.tabInactive,
+        tabBarInactiveTintColor: Colors.light.tabIconDefault,
         headerShown: false,
         tabBarStyle: {
           backgroundColor: Colors.white,
           borderTopColor: Colors.border,
-          borderTopWidth: 1,
+          borderTopWidth: 0.5,
+
         },
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '600' as const,
-          letterSpacing: 0.3,
         },
       }}
     >

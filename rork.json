@@ -5,6 +5,11 @@
       "name": "Fearless Faith",
       "path": "expo",
       "framework": "react-native"
+    },
+    {
+      "name": "Fearless Faith",
+      "path": "expo",
+      "framework": "react-native"
     }
   ]
 }
