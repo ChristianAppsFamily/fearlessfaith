@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { BookOpen, Heart, MessageSquareText } from "lucide-react-native";
+import { BookOpen, Heart, MessageSquareText, NotebookPen } from "lucide-react-native";
 import React from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -46,6 +46,15 @@ export default function TabLayout() {
             title: "Commentary",
             tabBarIcon: ({ color, size }) => (
               <MessageSquareText color={color} size={size} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="journal"
+          options={{
+            title: "Journal",
+            tabBarIcon: ({ color, size }) => (
+              <NotebookPen color={color} size={size} />
             ),
           }}
         />

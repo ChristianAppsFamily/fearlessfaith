@@ -15,11 +15,11 @@ let handlerConfigured = false;
 
 const DAILY_VERSES = [
   { text: "Be strong and courageous. Do not be afraid.", reference: "Joshua 1:9" },
-  { text: "The Lord is my light and my salvation—whom shall I fear?", reference: "Psalm 27:1" },
+  { text: "The Lord is my light and my salvation, whom shall I fear?", reference: "Psalm 27:1" },
   { text: "God gave us a spirit not of fear but of power and love.", reference: "2 Timothy 1:7" },
   { text: "When I am afraid, I put my trust in you.", reference: "Psalm 56:3" },
   { text: "Do not fear, for I am with you.", reference: "Isaiah 41:10" },
-  { text: "The Lord is my shepherd; I shall not want.", reference: "Psalm 23:1" },
+  { text: "The Lord is my shepherd. I shall not want.", reference: "Psalm 23:1" },
   { text: "I can do all things through Christ who strengthens me.", reference: "Philippians 4:13" },
 ];
 
@@ -126,8 +126,8 @@ export async function scheduleDailyVerseNotification(): Promise<boolean> {
   await Notifications.scheduleNotificationAsync({
     identifier: DAILY_VERSE_NOTIFICATION_ID,
     content: {
-      title: "Fearless Faith — Daily Verse",
-      body: `"${verse.text}" — ${verse.reference}`,
+      title: "Fearless Faith Daily Verse",
+      body: `${verse.reference}: "${verse.text}"`,
       sound: true,
       data: { type: "daily-verse" },
     },

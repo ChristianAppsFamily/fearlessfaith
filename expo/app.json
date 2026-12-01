@@ -9,33 +9,46 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F8F7F4"
+      "image": "./assets/images/splash.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#1B1B1B"
     },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.christianappempire.fearlessfaith",
+      "buildNumber": "2",
       "infoPlist": {
+        "UILaunchStoryboardName": "FFLaunchScreen",
         "NSUserTrackingUsageDescription": "We use your permission to show ads that are more relevant to you.",
-        "NSUserNotificationsUsageDescription": "Fearless Faith can send you a daily Bible verse notification at 7:00 AM Pacific."
+        "NSUserNotificationsUsageDescription": "Fearless Faith can send you a daily Bible verse notification at 7:00 AM Pacific.",
+        "NSMicrophoneUsageDescription": "Fearless Faith uses the microphone so you can record personal voice reflections."
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#F8F7F4"
+        "backgroundColor": "#FFFFFF"
       },
       "package": "com.christianappempire.fearlessfaith",
       "permissions": [
         "android.permission.VIBRATE",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.png",
+          "resizeMode": "cover",
+          "backgroundColor": "#1B1B1B",
+          "enableFullScreenImage_legacy": true
+        }
+      ],
       "expo-router",
       [
         "react-native-google-mobile-ads",

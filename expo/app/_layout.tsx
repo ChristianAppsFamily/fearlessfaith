@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import NotificationOnboardingModal from "@/components/NotificationOnboardingModal";
 import { AppProvider } from "@/providers/AppProvider";
@@ -12,7 +12,7 @@ import {
   refreshDailyVerseNotificationIfEnabled,
 } from "@/services/notifications";
 
-void SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const queryClient = new QueryClient();
 
@@ -25,6 +25,13 @@ function RootLayoutNav() {
         options={{
           presentation: "modal",
           headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="voice-recordings"
+        options={{
+          title: "My Voice Recordings",
+          headerBackTitle: "Back",
         }}
       />
       <Stack.Screen name="+not-found" />
@@ -61,13 +68,13 @@ function StartupOverlays() {
 }
 
 export default function RootLayout() {
-  useEffect(() => {
+  const onLayoutRootView = useCallback(() => {
     void SplashScreen.hideAsync();
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
+      <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
         <SettingsProvider>
           <MonetizationProvider>
             <StartupProvider>

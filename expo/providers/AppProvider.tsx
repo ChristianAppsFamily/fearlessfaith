@@ -3,11 +3,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import createContextHook from '@nkzw/create-context-hook';
 import { VerseWithCommentary } from '@/types/verse';
-import { getDailyVerse } from '@/mocks/verses';
+import { JournalEntry } from '@/types/journal';
+import { getDailyVerse, VERSES } from '@/mocks/verses';
 
 interface AppState {
   favorites: string[];
   reflections: Record<string, string>;
+  journalEntries: JournalEntry[];
   streak: number;
   lastVisitDate: string;
   dailyReminderEnabled: boolean;
@@ -18,9 +20,35 @@ interface AppState {
 
 const STORAGE_KEY = 'fearless_faith_state';
 
+function migrateReflectionsToJournal(
+  reflections: Record<string, string>,
+  existing: JournalEntry[],
+): JournalEntry[] {
+  if (existing.length > 0) return existing;
+
+  const migrated: JournalEntry[] = [];
+  for (const [verseId, text] of Object.entries(reflections)) {
+    if (!text.trim()) continue;
+    const verse = VERSES.find((v) => v.id === verseId);
+    if (!verse) continue;
+    const now = Date.now();
+    migrated.push({
+      id: `journal-${verseId}-${now}`,
+      verseId,
+      verseReference: verse.reference,
+      prompt: verse.commentary.reflectionPrompt,
+      text: text.trim(),
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+  return migrated.sort((a, b) => b.createdAt - a.createdAt);
+}
+
 const defaultState: AppState = {
   favorites: [],
   reflections: {},
+  journalEntries: [],
   streak: 1,
   lastVisitDate: new Date().toISOString().split('T')[0],
   dailyReminderEnabled: false,
@@ -38,7 +66,16 @@ export const [AppProvider, useApp] = createContextHook(() => {
       const stored = await AsyncStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<AppState>;
-        return { ...defaultState, ...parsed, selectedVerse: getDailyVerse() };
+        const journalEntries = migrateReflectionsToJournal(
+          parsed.reflections ?? {},
+          parsed.journalEntries ?? [],
+        );
+        return {
+          ...defaultState,
+          ...parsed,
+          journalEntries,
+          selectedVerse: getDailyVerse(),
+        };
       }
       return defaultState;
     },
@@ -49,6 +86,7 @@ export const [AppProvider, useApp] = createContextHook(() => {
       const toSave = {
         favorites: newState.favorites,
         reflections: newState.reflections,
+        journalEntries: newState.journalEntries,
         streak: newState.streak,
         lastVisitDate: newState.lastVisitDate,
         dailyReminderEnabled: newState.dailyReminderEnabled,
@@ -139,6 +177,74 @@ export const [AppProvider, useApp] = createContextHook(() => {
     [state.reflections]
   );
 
+  const addJournalEntry = useCallback(
+    (entry: {
+      verseId: string;
+      verseReference: string;
+      prompt: string;
+      text: string;
+    }) => {
+      const now = Date.now();
+      const newEntry: JournalEntry = {
+        id: `journal-${now}`,
+        verseId: entry.verseId,
+        verseReference: entry.verseReference,
+        prompt: entry.prompt,
+        text: entry.text.trim(),
+        createdAt: now,
+        updatedAt: now,
+      };
+      setState((prev) => {
+        const next = {
+          ...prev,
+          journalEntries: [newEntry, ...prev.journalEntries],
+        };
+        saveMutation.mutate(next);
+        return next;
+      });
+      return newEntry.id;
+    },
+    [saveMutation],
+  );
+
+  const updateJournalEntry = useCallback(
+    (id: string, text: string) => {
+      setState((prev) => {
+        const next = {
+          ...prev,
+          journalEntries: prev.journalEntries.map((entry) =>
+            entry.id === id
+              ? { ...entry, text: text.trim(), updatedAt: Date.now() }
+              : entry,
+          ),
+        };
+        saveMutation.mutate(next);
+        return next;
+      });
+    },
+    [saveMutation],
+  );
+
+  const deleteJournalEntry = useCallback(
+    (id: string) => {
+      setState((prev) => {
+        const next = {
+          ...prev,
+          journalEntries: prev.journalEntries.filter((entry) => entry.id !== id),
+        };
+        saveMutation.mutate(next);
+        return next;
+      });
+    },
+    [saveMutation],
+  );
+
+  const sortedJournalEntries = useMemo(
+    () =>
+      [...state.journalEntries].sort((a, b) => b.createdAt - a.createdAt),
+    [state.journalEntries],
+  );
+
   const incrementAmen = useCallback(
     (verseId: string) => {
       setState((prev) => {
@@ -175,6 +281,10 @@ export const [AppProvider, useApp] = createContextHook(() => {
       isFavorite,
       saveReflection,
       getReflection,
+      journalEntries: sortedJournalEntries,
+      addJournalEntry,
+      updateJournalEntry,
+      deleteJournalEntry,
       incrementAmen,
       getAmenCount,
       setSelectedVerse,
@@ -188,6 +298,10 @@ export const [AppProvider, useApp] = createContextHook(() => {
       isFavorite,
       saveReflection,
       getReflection,
+      sortedJournalEntries,
+      addJournalEntry,
+      updateJournalEntry,
+      deleteJournalEntry,
       incrementAmen,
       getAmenCount,
       setSelectedVerse,

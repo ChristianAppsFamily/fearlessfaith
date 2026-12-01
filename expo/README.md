@@ -27,6 +27,12 @@ cd ios && pod install && cd ..
 
 ## Privacy policy (GitHub Pages)
 
+**Assets:** App icon = `assets/images/icon.png`. Full-screen splash = `assets/images/splash.png` (not the app icon).
+
+**iOS launch screen** uses `FFLaunchScreen.storyboard` (renamed from `SplashScreen` to force iOS to drop cached launch snapshots). Images: `ios/FearlessFaith/Images.xcassets/SplashScreenLegacy.imageset/`.
+
+After splash changes: bump build number, **delete the app** from your device, **Clean Build Folder**, rebuild.
+
 Publish `docs/privacy-policy.html` from this repo as GitHub Pages. In-app URL:
 
 `https://christianappsfamily.github.io/fearlessfaith/privacy-policy.html`

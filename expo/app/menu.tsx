@@ -23,12 +23,14 @@ import {
   Users,
   ChevronRight,
   BookOpen,
+  Settings,
   Facebook,
   Instagram,
   Grid,
   Shield,
   Palette,
   Sun,
+  Mic,
   Moon,
   Monitor,
 } from "lucide-react-native";
@@ -215,7 +217,7 @@ export default function MenuScreen() {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={[styles.logoIcon, { backgroundColor: colors.primaryLight }]}>
-            <BookOpen color={colors.primary} size={20} />
+            <Settings color={colors.primary} size={20} />
           </View>
           <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Settings</Text>
         </View>
@@ -239,7 +241,7 @@ export default function MenuScreen() {
             <MenuItem
               icon={<Bell color={colors.primary} size={20} />}
               label="Daily Verse Notification"
-              subtitle="7:00 AM Pacific — daily Bible verse"
+              subtitle="7:00 AM Pacific, daily Bible verse"
               onPress={() => void handleDailyVerseToggle(!settings.dailyVerseNotification)}
               colors={colors}
               rightElement={
@@ -265,9 +267,17 @@ export default function MenuScreen() {
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <MenuItem
               icon={<ShieldOff color={colors.primary} size={20} />}
-              label={isPro ? "Pro Version Active" : "Remove Ads — Pro"}
-              subtitle={isPro ? "Thank you for your support!" : "One-time purchase — $4.99"}
+              label={isPro ? "Pro Version Active" : "Remove Ads, Go Pro"}
+              subtitle={isPro ? "Thank you for your support!" : "One-time purchase, $4.99"}
               onPress={handleRemoveAds}
+              colors={colors}
+            />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <MenuItem
+              icon={<Mic color="#6366F1" size={20} />}
+              label="My Voice Recordings"
+              subtitle="Play or delete saved recordings"
+              onPress={() => router.push('/voice-recordings')}
               colors={colors}
             />
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
